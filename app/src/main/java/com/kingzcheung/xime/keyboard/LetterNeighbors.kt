@@ -6,11 +6,14 @@ import kotlin.math.hypot
 data class LetterKeyRect(val x: Float, val y: Float, val width: Float, val height: Float)
 
 fun encodeLetterNeighbors(keys: Map<Char, LetterKeyRect>): String {
-    if (keys.keys != ('a'..'z').toSet() || keys.values.any {
+    // 滑行键图里可能多一个分号（微软、搜狗双拼的 ing，#700）。邻键表仍只对 26 个字母算：
+    // 交给引擎的字符串格式和内容跟只有字母时一模一样，引擎和纠错逻辑都不用改。
+    val letters = keys.filterKeys { it in 'a'..'z' }
+    if (letters.keys != ('a'..'z').toSet() || letters.values.any {
         !it.x.isFinite() || !it.y.isFinite() || !it.width.isFinite() || !it.height.isFinite() || it.width <= 0f || it.height <= 0f
     }) return ""
-    return keys.toSortedMap().entries.joinToString(";") { (letter, a) ->
-        val near = keys.entries.asSequence().filter { it.key != letter }.map { (other, b) ->
+    return letters.toSortedMap().entries.joinToString(";") { (letter, a) ->
+        val near = letters.entries.asSequence().filter { it.key != letter }.map { (other, b) ->
             val dx = ((b.x + b.width / 2) - (a.x + a.width / 2)) / ((a.width + b.width) / 2)
             val dy = ((b.y + b.height / 2) - (a.y + a.height / 2)) / ((a.height + b.height) / 2)
             other to hypot(dx, dy)

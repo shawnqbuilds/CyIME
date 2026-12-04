@@ -48,4 +48,13 @@ class LetterNeighborsTest {
         assertEquals("", encodeLetterNeighbors(keyboard() - 'a'))
         assertEquals("", encodeLetterNeighbors(keyboard() + ('a' to LetterKeyRect(0f, 0f, 0f, 60f))))
     }
+
+    /** #700：微软、搜狗双拼在第二排末尾补一个分号键（ing），滑行键图从 26 个变 27 个；
+     *  交给引擎的邻键表必须和只有 26 个字母时逐字节一致，否则双拼邻键纠错会静默失效。 */
+    @Test fun semicolonKeyForIngKeepsTheLetterNeighborTableUnchanged() {
+        val keys = keyboard()
+        val withSemicolon = keys + (';' to LetterKeyRect(400f, 60f, 40f, 60f))
+        assertEquals(encodeLetterNeighbors(keys), encodeLetterNeighbors(withSemicolon))
+        assertTrue(encodeLetterNeighbors(withSemicolon).isNotEmpty())
+    }
 }

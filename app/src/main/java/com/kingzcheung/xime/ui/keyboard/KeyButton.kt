@@ -437,7 +437,9 @@ fun SwipeableKeyButton(
             letters[if (ctrlTapFraction[0] < 0.5f) 0 else 1].toString() else letters
         if (ctrlTargets?.ctrlTap(pick) != true) onClick()
     }
-    val letterGlideOwnsDrag = LocalLetterGlide.current && letterGroup?.singleOrNull()?.lowercaseChar()?.let { it in 'a'..'z' } == true
+    // 分号键在微软、搜狗双拼里是 ing 的编码键（#700）：它也要能把拖动交给滑行，否则滑到它上面认不出来。
+    val letterGlideOwnsDrag = LocalLetterGlide.current &&
+        letterGroup?.singleOrNull()?.lowercaseChar()?.let { it in 'a'..'z' || it == ';' || it == '；' } == true
     val reserveDragForGlide = letterGlideOwnsDrag || t9GlideOwnsDrag
     // 九键滑行接管拖动的数字键往下滑打不出下角标：左下角不画（用户 11-11）。26 键字母滑行改成长按弹出上下两个角标
     // （[withGlideCornerMenu]），下角标打得到，照旧画（用户 11-11「关闭数字行滑行打不出 !@#」）。
